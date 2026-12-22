@@ -8,24 +8,8 @@ import { getTranslation } from "@shared/getTranslation";
 // import { useEventTracker } from "@/composable/useEventTracker";
 // import { useUserSessionStore } from "./useAuthUserStore";
 import axios from "axios";
-import { corporatePriorityService } from "../../services/CorporatePriorityService";
 
 async function validateResponse({ message, segments, data }, ticketForm) {
-  const iatas = await corporatePriorityService.getIatas();
-
-  console.log(data);
-
-  if (!iatas.includes(data.customPassengerSegments.stationNumber)) {
-    return {
-      success: false,
-      type: "MODAL",
-      modal: {
-        text: getTranslation("common.tools.invalid-iata"),
-        stage: "INVALID-IATA",
-      },
-    };
-  }
-
   if (!data.customPassengerSegments.clid) {
     const response = await fetchCorporateValidation({ pnr: ticketForm.pnr });
 
@@ -111,6 +95,19 @@ export async function getTicketStatus({
     return ticket;
   } catch (error) {
     console.log(error);
+
+    if (error.response?.data?.errorCode === "IATA_NOT_BELONGS") {
+      return {
+        validTicket: false,
+        validation: {
+          type: "MODAL",
+          modal: {
+            text: getTranslation("common.tools.invalid-iata"),
+            stage: "INVALID-IATA",
+          },
+        },
+      };
+    }
 
     const code = error.response?.data?.body.errorCode;
     const status = error.response?.data?.body.status;
