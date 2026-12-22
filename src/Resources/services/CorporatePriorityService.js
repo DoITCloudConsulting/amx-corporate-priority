@@ -10,59 +10,6 @@ class CorporatePriorityService {
     number: "",
   };
 
-  async getIatas(IATA) {
-    try {
-      const { iata, salesforce_group_id } = usePage().props.auth.user;
-
-      let securityType = "";
-      let groupId = "";
-
-      if (salesforce_group_id == null || salesforce_group_id == "") {
-        securityType = "IATA";
-        groupId = iata;
-      } else {
-        securityType = "securityGroups";
-        groupId = salesforce_group_id;
-      }
-      let routeStr = "";
-
-      if (securityType == "securityGroups") {
-        routeStr = "/api/IATAS/" + groupId;
-      } else {
-        routeStr = "/api/groupiatas/" + groupId;
-      }
-
-      const response = await axios.get(routeStr);
-
-      await this.trackerActivity.track({
-        name: "corporate-priority-get-iatas",
-        type: "tool.corporate-priority.get-iatas",
-        params: {
-          iata: groupId,
-          result: "success",
-        },
-        template: "templates.tools.corporate-priority.get-iatas.success",
-        msg_type: "success",
-        lang: "en",
-      });
-
-      return response.data;
-    } catch (error) {
-      await this.trackerActivity.track({
-        name: "corporate-priority-get-iatas",
-        type: "tool.corporate-priority.get-iatas",
-        params: {
-          result: "error",
-        },
-        template: "templates.tools.corporate-priority.get-iatas.error",
-        msg_type: "error",
-        lang: "en",
-      });
-
-      throw error;
-    }
-  }
-
   isAnySeatAvailable(map) {
     return (map?.seatMap || map).some(
       (seat) => seat.status === "AVAILABLE" && seat.type === "PREFERRED",

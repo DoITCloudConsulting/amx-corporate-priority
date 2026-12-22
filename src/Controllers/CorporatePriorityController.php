@@ -7,6 +7,7 @@ use Amx\CorporatePriority\Requests\AssignSeatRequest;
 use Amx\CorporatePriority\Services\AeromexicoService;
 use Amx\CorporatePriority\Requests\SeatMapRequest;
 use Illuminate\Http\Request;
+use App\Services\Domain\ReservationIataService;
 use App\Traits\HandleApiErrors;
 use Amx\Salesforce\Objects\Standard\SFCase;
 use Amx\Salesforce\Objects\Standard\SFAccount;
@@ -34,7 +35,13 @@ class CorporatePriorityController
                 'ticketNumber' => 'required|integer',
             ]);
 
-            return $this->aeromexicoService->getReservation($data);
+            $reservation = $this->aeromexicoService->getReservation($data);
+
+            app(ReservationIataService::class)->authorize(
+                $reservation['customPassengerSegments']['stationNumber'] ?? null
+            );
+
+            return $reservation;
         });
     }
 
